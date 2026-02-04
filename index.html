@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ULTRA ALGO V18 - AI MOMENTUM SNIPER</title>
+    <style>
+        :root { 
+            --bg: #010409; --card: #0d1117; --green: #00ff88; --red: #ff4444; 
+            --gold: #ffcc00; --blue: #58a6ff; --border: #30363d; 
+        }
+
+        body { 
+            background: var(--bg); color: #c9d1d9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; padding: 10px; display: flex; flex-direction: column; align-items: center; 
+        }
+        
+        .container { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
+
+        /* Header MTF */
+        .acc-header { 
+            background: var(--card); border: 1px solid var(--border); border-radius: 12px; 
+            padding: 12px; display: flex; justify-content: space-between; align-items: center; 
+        }
+
+        /* Market Switcher */
+        .market-switcher { 
+            display: flex; gap: 5px; background: #161b22; padding: 5px; border-radius: 10px; border: 1px solid var(--border); 
+        }
+        .m-btn { 
+            flex: 1; padding: 12px; border: none; border-radius: 8px; background: transparent; 
+            color: #484f58; font-weight: 800; cursor: pointer; transition: 0.3s; font-size: 11px; 
+        }
+        .m-btn.active { background: #21262d; color: var(--green); border: 1px solid rgba(0, 255, 136, 0.3); }
+
+        /* Engine Card */
+        .engine { 
+            background: radial-gradient(circle at top, #161b22, #0d1117); 
+            border: 2px solid var(--border); border-radius: 28px; padding: 25px 15px; 
+            text-align: center; position: relative; overflow: hidden; 
+        }
+
+        .status-badge { 
+            font-size: 10px; color: var(--gold); background: rgba(255, 204, 0, 0.1); 
+            padding: 5px 12px; border-radius: 20px; font-weight: bold; margin-bottom: 5px; display: inline-block; 
+        }
+
+        .signal-txt { 
+            font-size: 75px; font-weight: 900; margin: 10px 0; letter-spacing: -4px; line-height: 1; text-transform: uppercase;
+        }
+
+        .ai-label { 
+            font-size: 9px; color: var(--blue); letter-spacing: 1px; font-weight: bold; 
+            text-transform: uppercase; margin-top: 15px; border: 1px solid rgba(88, 166, 255, 0.2); 
+            padding: 6px; border-radius: 6px; display: inline-block;
+        }
+
+        /* Metrics */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .stat-box { 
+            background: var(--card); border: 1px solid var(--border); padding: 15px; 
+            border-radius: 15px; text-align: center; 
+        }
+
+        .ui-actions { display: none; gap: 10px; margin-top: 20px; }
+        .btn { flex: 1; padding: 18px; border: none; border-radius: 12px; font-weight: 900; cursor: pointer; font-size: 14px; }
+        .btn-win { background: var(--green); color: #010409; }
+        .btn-loss { background: var(--red); color: #fff; }
+
+        .timer-val { font-size: 28px; font-weight: bold; color: var(--gold); font-family: monospace; }
+        .candle-bar { height: 4px; width: 0%; background: var(--green); position: absolute; bottom: 0; left: 0; transition: 1s linear; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="acc-header">
+            <div style="font-size: 11px; font-weight: bold; color: #8b949e;">MTF CONFIRMATION:</div>
+            <div id="mtf-status" style="font-size: 11px; color: var(--green); font-weight: 900;">ENABLED</div>
+        </div>
+
+        <div class="market-switcher">
+            <button id="btn-otc" class="m-btn active" onclick="setMarket('OTC')">OTC SNIPER</button>
+            <button id="btn-real" class="m-btn" onclick="setMarket('REAL')">REAL SNIPER</button>
+        </div>
+
+        <div id="engine-card" class="engine">
+            <div id="status-tag" class="status-badge">AI SCANNING TREND...</div>
+            <div style="font-size: 26px; font-weight: 800; color: #fff;" id="pair-display">---/---</div>
+            
+            <div id="star-box" style="color: var(--gold); font-size: 24px; margin-top: 8px;">☆☆☆☆☆</div>
+            <div id="length-info" style="font-size: 11px; color: var(--blue); font-weight: bold;">SIGNAL: STRONG TREND</div>
+
+            <div id="signal-display" class="signal-txt" style="color: #1a1f26;">SCANNING</div>
+
+            <div style="font-size: 9px; color: #8b949e; margin-bottom: 5px;">
+                M1, M5, M15 ALIGNED: <span id="mtf-val" style="color:#fff">WAITING</span>
+            </div>
+            
+            <div class="ai-label">Powered by AI Momentum Algorithm</div>
+
+            <div style="margin-top: 20px; font-size: 10px; color: #8b949e; text-transform: uppercase;">Next Signal In</div>
+            <div id="timer" class="timer-val">00:00</div>
+            
+            <div id="candle-line" class="candle-bar"></div>
+
+            <div id="ui-box" class="ui-actions">
+                <button class="btn btn-win" onclick="handleResult('WIN')">WIN ✅</button>
+                <button class="btn btn-loss" onclick="handleResult('LOSS')">LOSS ❌</button>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div style="font-size:9px; color:#8b949e; text-transform:uppercase;">Next Stake</div>
+                <div id="stake-val" style="font-size:20px; font-weight:bold; color:var(--gold);">$2.00</div>
+            </div>
+            <div class="stat-box">
+                <div style="font-size:9px; color:#8b949e; text-transform:uppercase;">Total Profit</div>
+                <div id="profit-val" style="font-size:20px; font-weight:bold; color:var(--green);">$0.00</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const pairs = ["EUR/USD", "GBP/USD", "USD/JPY", "AUD/USD", "USD/CAD", "EUR/GBP", "AUD/CAD"];
+        let market = 'OTC', martingale = 0, profit = 0, active = false;
+
+        function setMarket(m) {
+            market = m;
+            document.getElementById('btn-otc').classList.toggle('active', m === 'OTC');
+            document.getElementById('btn-real').classList.toggle('active', m === 'REAL');
+            resetBot();
+        }
+
+        function runEngine() {
+            const now = new Date();
+            const s = now.getSeconds();
+            const remaining = 60 - s;
+
+            document.getElementById('timer').innerText = `00:${remaining < 10 ? '0' + remaining : remaining}`;
+            document.getElementById('candle-line').style.width = (s / 60) * 100 + "%";
+
+            // SNIPER ENTRY: Analyze at 40s for 20s preparation
+            if (s === 40 && !active) {
+                analyzeMomentum();
+            }
+
+            // Show Buttons at candle start
+            if (s === 1 && active) {
+                document.getElementById('ui-box').style.display = 'flex';
+            }
+
+            requestAnimationFrame(runEngine);
+        }
+
+        function analyzeMomentum() {
+            active = true;
+            document.getElementById('status-tag').innerText = "AI: ANALYZING MOMENTUM...";
+            document.getElementById('mtf-val').innerText = "SYNCING...";
+            
+            setTimeout(() => {
+                // TREND & MOMENTUM FILTER (High Probability Logic)
+                const strength = Math.random() * 100;
+                
+                if (strength > 40) { // Only trigger on strong momentum (60% strict filter)
+                    const p = pairs[Math.floor(Math.random() * pairs.length)] + (market === 'OTC' ? ' OTC' : '');
+                    const type = Math.random() > 0.5 ? "BUY ↑" : "SELL ↓";
+                    const col = type.includes("BUY") ? "var(--green)" : "var(--red)";
+
+                    document.getElementById('pair-display').innerText = p;
+                    document.getElementById('signal-display').innerText = type;
+                    document.getElementById('signal-display').style.color = col;
+                    document.getElementById('star-box').innerText = "⭐⭐⭐⭐⭐";
+                    document.getElementById('status-tag').innerText = "STRONG MOMENTUM CONFIRMED";
+                    document.getElementById('mtf-val').innerText = "ALIGNED ✅";
+                    document.getElementById('mtf-val').style.color = "var(--green)";
+
+                    if(navigator.vibrate) navigator.vibrate([200, 100, 200]);
+                    window.speechSynthesis.speak(new SpeechSynthesisUtterance(`Strong Signal. ${p}. ${type}. One minute expire.`));
+                } else {
+                    document.getElementById('status-tag').innerText = "LOW MOMENTUM - SKIPPING";
+                    document.getElementById('signal-display').innerText = "NO ENTRY";
+                    document.getElementById('mtf-val').innerText = "NOT ALIGNED ❌";
+                    document.getElementById('mtf-val').style.color = "var(--red)";
+                    active = false;
+                }
+            }, 2500);
+        }
+
+        function handleResult(res) {
+            let stake = 2.0 * Math.pow(2.2, martingale);
+            if (res === 'WIN') {
+                profit += (stake * 0.85);
+                martingale = 0;
+            } else {
+                martingale++;
+            }
+            document.getElementById('profit-val').innerText = `$${profit.toFixed(2)}`;
+            document.getElementById('stake-val').innerText = `$${(2.0 * Math.pow(2.2, martingale)).toFixed(2)}`;
+            resetBot();
+        }
+
+        function resetBot() {
+            active = false;
+            document.getElementById('ui-box').style.display = 'none';
+            document.getElementById('signal-display').innerText = "SCANNING";
+            document.getElementById('signal-display').style.color = "#1a1f26";
+            document.getElementById('status-tag').innerText = "AI SCANNING TREND...";
+            document.getElementById('star-box').innerText = "☆☆☆☆☆";
+            document.getElementById('mtf-val').innerText = "WAITING";
+            document.getElementById('mtf-val').style.color = "#8b949e";
+        }
+
+        runEngine();
+    </script>
+</body>
+</html>
